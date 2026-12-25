@@ -15,7 +15,7 @@ Add the repository to your `composer.json`:
 ```
 
 ```sh
-composer require rocker/nglaravel:dev-master
+composer require rocker/nglaravel:dev-main
 ```
 
 ## Set up Angular
@@ -55,9 +55,33 @@ This gives you `config/angular.php` and the Blade view that loads the app.
 | Option | Default | |
 | --- | --- | --- |
 | `output` | `assets/angular` | Build folder inside `public` |
+| `prefix` | | Serve Angular under a path like `admin` instead of the whole site |
+| `domain` | | Serve Angular on one domain only, like `app.example.com` |
+| `route_name` | `index` | Change it if you already have a route called `index` |
+| `title` | app name | Page title |
+| `root` | `app-root` | Element of your root component |
+| `shared` | `[]` | Values to pass to Angular, see below |
 | `except_routes` | `['api']` | URL prefixes Angular should never handle |
 | `middleware` | `['web']` | Middleware for the Angular route |
 | `cache_store` | `file` | Where the file names are cached, `null` to turn it off |
+
+`prefix` and `domain` can also be set in `.env` with `NG_PREFIX` and `NG_DOMAIN`. With a prefix, `except_routes` is relative to it.
+
+If you published the view before, publish it again to get `title`, `root`, `shared` and the right base path for `prefix`.
+
+### Passing values to Angular
+
+```php
+'shared' => [
+    'apiUrl' => env('APP_URL').'/api',
+],
+```
+
+```ts
+const shared = JSON.parse(document.getElementById('ng-shared')!.textContent!);
+```
+
+Same build, different values on staging and production. They're visible in the page source, so no secrets.
 
 ## Before you go live
 

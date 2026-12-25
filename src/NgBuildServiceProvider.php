@@ -54,7 +54,7 @@ class NgBuildServiceProvider extends ServiceProvider
 
         // missing build files should be a 404 instead of the index page
         $output = trim(config('angular.output'), '/');
-        if ($output !== '') {
+        if ($output !== '' && $this->prefix() === '') {
             array_push($exceptedRoutes, '(?!'.preg_quote($output).'/)');
         }
 
@@ -64,17 +64,27 @@ class NgBuildServiceProvider extends ServiceProvider
         $exceptedRoutes = join($exceptedRoutes);
         
         Route::group($this->routeConfiguration(), function () use ($exceptedRoutes) {
-            Route::get('/{any?}', [NgController::class, 'index'])
+            $route = Route::get('/{any?}', [NgController::class, 'index'])
                 ->where('any', "^$exceptedRoutes.*$")
-                ->name('index')
                 ->fallback();
+
+            if (config('angular.route_name')) {
+                $route->name(config('angular.route_name'));
+            }
         });
     }
     
     protected function routeConfiguration()
     {
-        return [
+        return array_filter([
             'middleware' => config('angular.middleware'),
-        ];
+            'prefix' => $this->prefix(),
+            'domain' => config('angular.domain'),
+        ]);
+    }
+
+    protected function prefix(): string
+    {
+        return trim((string) config('angular.prefix'), '/');
     }
 }

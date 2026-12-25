@@ -1,5 +1,8 @@
 @php
     $ngPath = trim(config('angular.output'), '/');
+    $ngPrefix = trim((string) config('angular.prefix'), '/');
+    $ngRoot = config('angular.root');
+    $ngShared = config('angular.shared');
 
     if (!empty($ngAssets)) {
         // production build: the hashed file names, read from Angulars stats file
@@ -17,11 +20,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="/favicon.ico" />
     <meta name="theme-color" content="#000000" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name') }}</title>
-    <base href="/" />
+    <title>{{ config('angular.title') ?? config('app.name') }}</title>
+    <base href="{{ $ngPrefix === '' ? '/' : "/$ngPrefix/" }}" />
 
     @foreach ($ngStyles as $ngFile)
         <link rel="stylesheet" href="/{{ $ngPath }}/{{ $ngFile }}">
@@ -30,7 +33,12 @@
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
 
-    <app-root></app-root>
+    <{{ $ngRoot }}></{{ $ngRoot }}>
+
+    @if (!empty($ngShared))
+        {{-- a data block, the flags make sure its content can't break out of the tag --}}
+        <script type="application/json" id="ng-shared">{!! json_encode($ngShared, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
+    @endif
 
     {{-- Angular emits ES modules, which are deferred by default --}}
     @foreach ($ngScripts as $ngFile)
